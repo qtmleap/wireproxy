@@ -1,0 +1,32 @@
+# 既存の WireGuard コンテナに軽量な SOCKS5 サイドカーを添える構成例
+# ホストの 127.0.0.1:1080 だけに公開し、Chrome 拡張 (WireProxy) から接続します。
+services:
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Tokyo
+    volumes:
+      # 手元の wg0.conf を ./config/wg_confs/wg0.conf に配置
+      - ./config:/config
+    ports:
+      # 外部に露出しないよう必ず 127.0.0.1 にバインドする
+      - "127.0.0.1:1080:1080"
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    restart: unless-stopped
+
+  socks5:
+    image: serjs/go-socks5-proxy:latest
+    container_name: wireguard-socks5
+    # WireGuard コンテナのネットワーク名前空間を共有するため、
+    # この SOCKS5 プロキシ経由の通信はすべて WireGuard トンネルを通る
+    network_mode: "service:wireguard"
+    depends_on:
+      - wireguard
+    restart: unless-stopped

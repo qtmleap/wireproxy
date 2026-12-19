@@ -1,0 +1,25 @@
+{
+  "manifest_version": 3,
+  "name": "WireProxy",
+  "version": "0.1.0",
+  "description": "指定したドメインだけをローカルの WireGuard (SOCKS5 / HTTP) プロキシ経由で接続します。",
+  "permissions": ["proxy", "storage", "tabs"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "WireProxy",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}
