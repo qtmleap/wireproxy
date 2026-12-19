@@ -48,7 +48,7 @@ async function updateBadgeForTab(
     const host = extractHostFromUrl(url);
     if (host && shouldProxyHost(host, config)) {
       await chrome.action.setBadgeText({ tabId, text: "WG" });
-      await chrome.action.setBadgeBackgroundColor({ tabId, color: "#16a34a" });
+      await chrome.action.setBadgeBackgroundColor({ tabId, color: "#88171A" });
     } else {
       await chrome.action.setBadgeText({ tabId, text: "" });
     }
