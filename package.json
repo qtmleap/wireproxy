@@ -6,6 +6,8 @@
   "scripts": {
     "icons": "bun run scripts/generate-icons.ts",
     "build": "bun run scripts/build.ts",
+    "check:version": "bun run scripts/check-version.ts",
+    "package": "bun run scripts/package.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },
