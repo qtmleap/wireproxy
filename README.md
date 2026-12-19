@@ -29,6 +29,15 @@ bun run build # assets/icon.svg から 16/48/128px PNG アイコン生成も含�
 
 ## Docker 側のセットアップ例 (`compose.yaml`)
 
+### WireGuard 設定ファイル (`wg0.conf`) の準備
+
+WireGuard サーバーや対応 VPN サービスからクライアント用の設定ファイル（`.conf`）を取得します。
+
+- **MEGA VPN の場合**: [https://mega.nz/fm/account/vpn](https://mega.nz/fm/account/vpn) から WireGuard 設定ファイルをダウンロードできます。
+- Docker 構成では `./config/wg_confs/wg0.conf` に配置してください（ローカルの `wireproxy` を使う場合は `WGConfig` にダウンロードしたファイルのパスを指定します）。
+
+### `compose.yaml`
+
 WireGuard コンテナに軽量な SOCKS5 サイドカー（`serjs/go-socks5-proxy`）を `network_mode: "service:wireguard"` で共有させ、ホストの `127.0.0.1:1080` に公開します（テンプレート: [docker/compose.example.yaml](./docker/compose.example.yaml)）。
 
 ```yaml
