@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "WireProxy",
   "version": "0.1.0",
-  "description": "指定したドメインだけをローカルの WireGuard (SOCKS5 / HTTP) プロキシ経由で接続します。",
+  "description": "Route selected domains through a local WireGuard (SOCKS5 / HTTP) proxy.",
   "permissions": ["proxy", "storage", "tabs"],
   "background": {
     "service_worker": "background.js",
