@@ -27,11 +27,65 @@ bun run build # assets/icon.svg から 16/48/128px PNG アイコン生成も含�
 2. 右上の **デベロッパー モード** を ON にする
 3. **パッケージ化されていない拡張機能を読み込む** からこのリポジトリの `dist/` ディレクトリを選択する
 
-## Docker 側のセットアップ例
+## Docker 側のセットアップ例 (`compose.yaml`)
 
-既存の WireGuard コンテナがある場合、[docker/docker-compose.example.yml](./docker/docker-compose.example.yml) のように `serjs/go-socks5-proxy` を `network_mode: "service:wireguard"` で並べて `127.0.0.1:1080` に公開してください。
+WireGuard コンテナに軽量な SOCKS5 サイドカー（`serjs/go-socks5-proxy`）を `network_mode: "service:wireguard"` で共有させ、ホストの `127.0.0.1:1080` に公開します（テンプレート: [docker/compose.example.yaml](./docker/compose.example.yaml)）。
 
-ローカルの `wireproxy` を使う場合は、`~/.config/wireproxy.conf` で `[Socks5]` の `BindAddress = 127.0.0.1:1080` を設定して `wireproxy -d` で起動すればそのまま繋がります。
+```yaml
+services:
+  wireguard:
+    image: lscr.io/linuxserver/wireguard:latest
+    container_name: wireguard
+    cap_add:
+      - NET_ADMIN
+      - SYS_MODULE
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Asia/Tokyo
+    volumes:
+      # 手元の wg0.conf を ./config/wg_confs/wg0.conf に配置
+      - ./config:/config
+    ports:
+      # 外部に露出しないよう必ず 127.0.0.1 にバインドする
+      - "127.0.0.1:1080:1080"
+    sysctls:
+      - net.ipv4.conf.all.src_valid_mark=1
+    restart: unless-stopped
+
+  socks5:
+    image: serjs/go-socks5-proxy:latest
+    container_name: wireguard-socks5
+    # WireGuard コンテナのネットワークを共有（ports は wireguard 側に定義）
+    network_mode: "service:wireguard"
+    depends_on:
+      - wireguard
+    restart: unless-stopped
+```
+
+すでに別の WireGuard コンテナが動いている場合は、既存の `wireguard` サービスに `ports: ["127.0.0.1:1080:1080"]` を追加し、上の `socks5` サービスだけを追記すれば利用できます。
+
+### 起動と疎通確認
+
+```bash
+docker compose up -d
+
+# WireGuard 経由の出口 IP が返れば OK（--socks5-hostname で DNS もコンテナ側で解決）
+curl --socks5-hostname 127.0.0.1:1080 https://ifconfig.me
+```
+
+> **注意**: `ports` を `"1080:1080"` にすると LAN 全体に認証なしの SOCKS5 プロキシが露出してしまいます。必ず `"127.0.0.1:1080:1080"` としてループバック限定にしてください。
+
+### Docker を使わずローカルの `wireproxy` を使う場合
+
+`~/.config/wireproxy.conf` に以下を書いて `wireproxy -d` で起動すれば、同じ `127.0.0.1:1080` でそのまま繋がります。
+
+```ini
+WGConfig = /path/to/your-wg0.conf
+
+[Socks5]
+BindAddress = 127.0.0.1:1080
+```
 
 ## CI / リリース手順
 
