@@ -35,7 +35,7 @@ bun run build # assets/icon.svg から 16/48/128px PNG アイコン生成も含�
 
 ## CI / リリース手順
 
-- **CI ([integration.yaml](./.github/workflows/integration.yaml))**: `main` への push および Pull Request ごとにバージョン整合性チェック・型チェック・テスト・ZIP パッケージ化を実行し、ビルド成果物を Artifact として保存します。
+- **CI ([integration.yaml](./.github/workflows/integration.yaml))**: `master` への push および Pull Request ごとにバージョン整合性チェック・型チェック・テスト・ZIP パッケージ化を実行し、ビルド成果物を Artifact として保存します。
 - **CD / Release ([deployment.yaml](./.github/workflows/deployment.yaml))**: `v*` タグを push すると自動で検証・パッケージングを行い、`wireproxy-vX.Y.Z.zip` と `SHA256SUMS.txt` を添付した GitHub Release を作成します。
 
 リリース手順の例：
@@ -46,5 +46,5 @@ bun run check:version
 
 # 2. コミットしてタグを作成・push
 git tag v0.1.0
-git push origin main --tags
+git push origin master --tags
 ```
