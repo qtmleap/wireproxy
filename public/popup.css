@@ -190,12 +190,42 @@ input[type="text"],
 input[type="number"],
 select {
   width: 100%;
-  padding: 6px 8px;
+  height: 30px;
+  padding: 0 10px;
   border-radius: 6px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   font-size: 12px;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+select:focus {
+  border-color: var(--accent);
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px 12px;
+}
+
+button,
+summary {
+  outline: none;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  box-shadow: 0 0 0 2px var(--accent);
 }
 
 .btn {
@@ -316,15 +346,6 @@ input[type="checkbox"] {
   border-radius: 4px;
 }
 
-.settings summary:focus:not(:focus-visible) {
-  outline: none;
-}
-
-.settings summary:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
 .proxy-form {
   margin-top: 8px;
   display: flex;
@@ -346,7 +367,7 @@ input[type="checkbox"] {
 }
 
 .field select {
-  min-width: 88px;
+  min-width: 92px;
 }
 
 .field-grow {
