@@ -20,6 +20,17 @@
         他の拡張機能がプロキシ設定を制御しています。競合する VPN / プロキシ拡張機能を無効にしてください。
       </div>
 
+      <section id="update-banner" class="update-banner" hidden>
+        <div class="update-text">
+          <strong id="update-title"></strong>
+          <span class="update-sub">自動同期後は拡張機能管理から再読み込みで反映されます</span>
+        </div>
+        <div class="update-actions">
+          <a id="update-link" class="btn btn-sm btn-primary" target="_blank" rel="noreferrer">Release</a>
+          <button id="open-extensions-btn" type="button" class="btn btn-sm">再読み込み画面</button>
+        </div>
+      </section>
+
       <section class="segmented" role="group" aria-label="ルーティングモード">
         <button type="button" class="seg-btn" data-mode="off">OFF</button>
         <button type="button" class="seg-btn" data-mode="domains">指定ドメイン</button>
@@ -103,6 +114,14 @@
           <p id="proxy-feedback" class="feedback" hidden></p>
         </form>
       </details>
+
+      <footer class="footer">
+        <span id="version-label" class="version-label"></span>
+        <div class="footer-right">
+          <span id="update-status" class="update-status" hidden></span>
+          <button id="check-update-btn" type="button" class="link-btn">更新を確認</button>
+        </div>
+      </footer>
     </main>
 
     <script type="module" src="popup.js"></script>

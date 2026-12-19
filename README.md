@@ -4,7 +4,7 @@
 
 ## 特徴
 
-- **最小権限**: `proxy` / `storage` / `tabs` のみ（Web ページの中身を読む権限なし）
+- **最小権限**: `proxy` / `storage` / `tabs` / `alarms` と GitHub Releases API のみ（Web ページの中身を読む権限なし）
 - **ドメイン単位の PAC 生成**: 登録したドメイン（＋サブドメイン）またはワイルドカード（例: `*.corp.local`）のみプロキシ経由、その他は `DIRECT`
 - **フェイルクローズ**: マッチしたドメインは `DIRECT` にフォールバックしないため、VPN 停止時の IP リークを防止
 - **リモート DNS 解決**: `SOCKS5` 指定により WireGuard 側（Docker コンテナ内）の DNS で名前解決されるため、プライベートドメインにも対応
@@ -26,6 +26,28 @@ bun run build # assets/icon.svg から 16/48/128px PNG アイコン生成も含�
 1. Chrome で `chrome://extensions` を開く
 2. 右上の **デベロッパー モード** を ON にする
 3. **パッケージ化されていない拡張機能を読み込む** からこのリポジトリの `dist/` ディレクトリを選択する
+
+## 自動更新（macOS / Unpacked 運用）
+
+拡張機能本体が 6 時間ごとに GitHub Releases の最新版をチェックしてポップアップで通知するのに加え、付属スクリプトで **最新 ZIP の自動取得・SHA-256 検証・展開** を定期実行できます。
+
+```bash
+./scripts/install-auto-updater.sh
+```
+
+これを実行すると以下がセットアップされます：
+
+1. `~/.local/bin/wireproxy-sync` をインストールし、最新版を `~/.local/share/wireproxy-extension` へ展開
+2. `launchd` エージェント (`com.qtmleap.wireproxy.sync`) を登録し、ログイン時と 1 時間ごとに最新リリースを自動同期（新バージョン同期時は macOS 通知を表示）
+
+Chrome の `chrome://extensions` で一度だけ `~/.local/share/wireproxy-extension` を読み込んでおけば、以降は自動で中身が最新化され、Chrome の再起動または拡張機能ページの再読み込みで反映されます（手動同期は `wireproxy-sync`）。
+
+自動同期を解除したい場合：
+
+```bash
+launchctl bootout "gui/$(id -u)/com.qtmleap.wireproxy.sync"
+rm -f ~/Library/LaunchAgents/com.qtmleap.wireproxy.sync.plist
+```
 
 ## Docker 側のセットアップ例 (`compose.yaml`)
 

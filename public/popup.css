@@ -521,3 +521,89 @@ input[type="checkbox"]:checked {
 .field-port {
   width: 74px;
 }
+
+.update-banner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(136, 23, 26, 0.35);
+  background: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.update-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.update-text strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+
+.update-sub {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.update-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-sm {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 2px 0;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.version-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.footer-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.update-status {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.link-btn {
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.link-btn:hover {
+  color: var(--text);
+}
+
+.link-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

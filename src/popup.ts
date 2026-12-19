@@ -1,6 +1,12 @@
 import { extractHostFromUrl, normalizePattern, shouldProxyHost } from "./pac";
 import { loadConfig, saveConfig } from "./storage";
 import type { ExtensionConfig, ProxyMode, ProxyScheme } from "./types";
+import {
+  checkForUpdate,
+  loadUpdateState,
+  RELEASES_PAGE_URL,
+  type UpdateState,
+} from "./updater";
 
 function getRequiredElement<T extends HTMLElement>(id: string): T {
   const el = document.getElementById(id);
@@ -31,6 +37,15 @@ const proxyPortInput = getRequiredElement<HTMLInputElement>("proxy-port");
 const proxyFeedback =
   getRequiredElement<HTMLParagraphElement>("proxy-feedback");
 const proxySummary = getRequiredElement<HTMLSpanElement>("proxy-summary");
+const updateBanner = getRequiredElement<HTMLElement>("update-banner");
+const updateTitle = getRequiredElement<HTMLElement>("update-title");
+const updateLink = getRequiredElement<HTMLAnchorElement>("update-link");
+const openExtensionsBtn =
+  getRequiredElement<HTMLButtonElement>("open-extensions-btn");
+const versionLabel = getRequiredElement<HTMLSpanElement>("version-label");
+const updateStatus = getRequiredElement<HTMLSpanElement>("update-status");
+const checkUpdateBtn =
+  getRequiredElement<HTMLButtonElement>("check-update-btn");
 
 let currentConfig: ExtensionConfig;
 let currentHost: string | null = null;
@@ -134,6 +149,17 @@ function renderProxyForm(): void {
   proxySummary.textContent = `${currentConfig.proxy.scheme} ${currentConfig.proxy.host}:${currentConfig.proxy.port}`;
 }
 
+function renderUpdate(state: UpdateState): void {
+  versionLabel.textContent = `v${state.currentVersion}`;
+  if (state.hasUpdate && state.latestVersion) {
+    updateBanner.hidden = false;
+    updateTitle.textContent = `新しいバージョン v${state.latestVersion} が利用可能です`;
+    updateLink.href = state.releaseUrl ?? RELEASES_PAGE_URL;
+  } else {
+    updateBanner.hidden = true;
+  }
+}
+
 function renderAll(): void {
   renderMode();
   renderCurrentTab();
@@ -235,11 +261,36 @@ proxyForm.addEventListener("submit", (event) => {
   });
 });
 
+openExtensionsBtn.addEventListener("click", () => {
+  void chrome.tabs.create({ url: "chrome://extensions" });
+});
+
+checkUpdateBtn.addEventListener("click", () => {
+  checkUpdateBtn.disabled = true;
+  updateStatus.textContent = "確認中...";
+  updateStatus.hidden = false;
+
+  void checkForUpdate(true)
+    .then((state) => {
+      renderUpdate(state);
+      updateStatus.textContent = state.hasUpdate
+        ? `v${state.latestVersion} あり`
+        : "最新です";
+      window.setTimeout(() => {
+        updateStatus.hidden = true;
+      }, 2500);
+    })
+    .finally(() => {
+      checkUpdateBtn.disabled = false;
+    });
+});
+
 async function init(): Promise<void> {
-  const [config, tabs, proxyDetails] = await Promise.all([
+  const [config, tabs, proxyDetails, cachedUpdate] = await Promise.all([
     loadConfig(),
     chrome.tabs.query({ active: true, currentWindow: true }),
     chrome.proxy.settings.get({}),
+    loadUpdateState(),
   ]);
 
   currentConfig = config;
@@ -248,6 +299,11 @@ async function init(): Promise<void> {
     proxyDetails.levelOfControl !== "controlled_by_other_extensions";
 
   renderAll();
+  renderUpdate(cachedUpdate);
+
+  void checkForUpdate(false).then((fresh) => {
+    renderUpdate(fresh);
+  });
 }
 
 void init();

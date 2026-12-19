@@ -1,6 +1,9 @@
 import { extractHostFromUrl, generatePacScript, shouldProxyHost } from "./pac";
 import { loadConfig, STORAGE_KEY } from "./storage";
 import type { ExtensionConfig } from "./types";
+import { checkForUpdate } from "./updater";
+
+const UPDATE_ALARM_NAME = "wireproxy-check-update";
 
 async function applyProxyConfig(config: ExtensionConfig): Promise<void> {
   const hasActiveRules = config.rules.some((rule) => rule.enabled);
@@ -70,12 +73,26 @@ async function syncAll(): Promise<void> {
   await refreshActiveTabs(config);
 }
 
+function ensureUpdateAlarm(): void {
+  chrome.alarms.create(UPDATE_ALARM_NAME, { periodInMinutes: 360 });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
+  ensureUpdateAlarm();
   void syncAll();
+  void checkForUpdate(false);
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  ensureUpdateAlarm();
   void syncAll();
+  void checkForUpdate(false);
+});
+
+chrome.alarms.onAlarm.addListener((alarm) => {
+  if (alarm.name === UPDATE_ALARM_NAME) {
+    void checkForUpdate(false);
+  }
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
