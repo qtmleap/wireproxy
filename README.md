@@ -65,6 +65,9 @@ services:
   socks5:
     image: serjs/go-socks5-proxy:latest
     container_name: wireguard-socks5
+    environment:
+      - REQUIRE_AUTH=false
+      - PROXY_PORT=1080
     # WireGuard コンテナのネットワークを共有（ports は wireguard 側に定義）
     network_mode: "service:wireguard"
     depends_on:
