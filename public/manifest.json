@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WireProxy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Route selected domains through a local WireGuard (SOCKS5 / HTTP) proxy.",
   "permissions": ["proxy", "storage", "tabs"],
   "background": {

@@ -88,6 +88,11 @@ curl --socks5-hostname 127.0.0.1:1080 https://ifconfig.me
 
 > **注意**: `ports` を `"1080:1080"` にすると LAN 全体に認証なしの SOCKS5 プロキシが露出してしまいます。必ず `"127.0.0.1:1080:1080"` としてループバック限定にしてください。
 
+> **安定・高速化のヒント**:
+> - `AllowedIPs = 0.0.0.0/0` の環境でホストからの SOCKS5 接続が弾かれる場合は、`wg0.conf` の `[Interface]` に `PostUp = nft insert rule ip wg-quick-wg0 preraw iifname "eth0" accept` を追加してください。
+> - TLS 接続がタイムアウトする場合は、`[Interface]` に `MTU = 1280` を指定すると解消しやすくなります。
+> - DNS もホスト（Tailscale / Netskope 等）を通さず WireGuard トンネル内から直接引きたい場合は、`nameserver 1.1.1.1` を書いた `resolv.conf` を `socks5` コンテナの `/etc/resolv.conf:ro` へマウントしてください。
+
 ### Docker を使わずローカルの `wireproxy` を使う場合
 
 `~/.config/wireproxy.conf` に以下を書いて `wireproxy -d` で起動すれば、同じ `127.0.0.1:1080` でそのまま繋がります。

@@ -27,6 +27,10 @@ services:
     environment:
       - REQUIRE_AUTH=false
       - PROXY_PORT=1080
+    # ホスト側 DNS を経由せず WireGuard トンネル経由の DNS を使う場合（任意）
+    # resolv.conf 例: "nameserver 1.1.1.1\nnameserver 8.8.8.8\noptions ndots:0"
+    # volumes:
+    #   - ./resolv.conf:/etc/resolv.conf:ro
     # WireGuard コンテナのネットワーク名前空間を共有するため、
     # この SOCKS5 プロキシ経由の通信はすべて WireGuard トンネルを通る
     network_mode: "service:wireguard"
